@@ -2,7 +2,13 @@
 Simple LLM utilities for local Llama usage
 """
 
+import sys
+from pathlib import Path
 import ollama
+
+# Add parent directory to path for imports
+sys.path.append(str(Path(__file__).parent.parent))
+from config.settings import settings
 
 
 def list_available_models():
@@ -76,20 +82,20 @@ class LocalLLM:
         if model_name is None:
             model_name = get_best_available_model()
             if model_name:
-                print(f"🤖 Rag is using model: {model_name}")
+                print(f"🤖 Thinking...")
             else:
-                print("⚠️  No Ollama models found!")
-                print("💡 Install a model with: ollama pull llama3.2")
+                print("⚠️  No Ollama local models found!")
         
         self.model_name = model_name
     
-    def generate_answer(self, context: str, question: str) -> str:
+    def generate_answer(self, context: str, question: str, prompt_style: str = "default") -> str:
         """
         Generate an answer from the context and question
         
         Args:
             context: The retrieved document text
             question: The user's question
+            prompt_style: Style of prompt to use (default, formal, conversational, technical)
             
         Returns:
             The generated answer
@@ -98,8 +104,8 @@ class LocalLLM:
         if not self.model_name:
             return "Error: No Ollama model available. Install one with: ollama pull llama3.2"
         
-        # Build the prompt
-        prompt = f"Context: {context}\n\nQuestion: {question}\n\nAnswer:"
+        # Use the prompt template from settings
+        prompt = settings.format_rag_prompt(context, question, style=prompt_style)
         
         try:
             # Call Ollama to generate answer
@@ -109,8 +115,9 @@ class LocalLLM:
                 options={'temperature': 0.7, 'num_predict': 512}
             )
             
-            # Return the answer
-            return response['response'].strip()
+            # Return the cleaned answer
+            answer = response['response'].strip()
+            return answer
             
         except Exception as e:
             # Return error if something fails

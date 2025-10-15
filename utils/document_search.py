@@ -13,7 +13,7 @@ from config.settings import settings
 from utils.llm_manager import create_llm
 
 
-def search_with_llama_answer(query: str, n_results: int = 3, model_name: str = None):
+def search_with_llama_answer(query: str, n_results: int = 3, model_name: str = None, prompt_style: str = "default"):
     """
     Search documents and generate answer using local Llama model
     
@@ -21,6 +21,7 @@ def search_with_llama_answer(query: str, n_results: int = 3, model_name: str = N
         query: User's question
         n_results: Number of search results to retrieve
         model_name: Ollama model name to use
+        prompt_style: Style of prompt to use (default, formal, conversational, technical)
         
     Returns:
         Dictionary with search results and LLM-generated answer
@@ -46,10 +47,10 @@ def search_with_llama_answer(query: str, n_results: int = 3, model_name: str = N
         n_results=n_results
     )
     
-    # Step 5: Combine search results into context
+    # Step 5: Rank and filter context using improved algorithm
     context = rank_and_filter_context(results, query, max_context_length=2000)
     
-    # Step 6: Generate answer using local Llama    
+    # Step 6: Generate answer using local Llama with specified prompt style
     try:
         # Create LLM instance
         llm = create_llm(model_name=model_name)
@@ -63,16 +64,17 @@ def search_with_llama_answer(query: str, n_results: int = 3, model_name: str = N
                 'context': context
             }
         
-        # Generate answer
-        answer = llm.generate_answer(context, query)
+        # Generate answer with specified prompt style
+        answer = llm.generate_answer(context, query, prompt_style=prompt_style)
         
-        print(f"\n💡 Answer:")
+        print(f"\n💡 Answer ({prompt_style} style):")
         print(f"{answer}")
         
         return {
             'search_results': results,
             'answer': answer,
-            'context': context
+            'context': context,
+            'prompt_style': prompt_style
         }
         
     except Exception as e:
