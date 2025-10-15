@@ -29,7 +29,7 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
-│                              DOCUMENT PROCESSING PIPELINE                        │
+│                              DOCUMENT PROCESSING PIPELINE                       │
 └─────────────────────────────────────────────────────────────────────────────────┘
 
 📄 Documents          🔍 Text Extraction        ✂️ Text Chunking         🧠 Embeddings
@@ -40,7 +40,7 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
                                                                       (HNSW Indexing)
 
 ┌─────────────────────────────────────────────────────────────────────────────────┐
-│                              INTERACTIVE RAG PIPELINE                          │
+│                              INTERACTIVE RAG PIPELINE                           │
 └─────────────────────────────────────────────────────────────────────────────────┘
 
 ❓ User Question  →  🔍 Query Embedding  →  🔎 Similarity Search  →  📋 Context Retrieval
