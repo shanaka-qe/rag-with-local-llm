@@ -45,11 +45,11 @@ def get_best_available_model():
     
     # Preferred models in order (best to worst)
     preferred_models = [
+        'gemma3:12b',
+        'gemma3:4b',
         'llama3:latest',
         'llama2:latest',
-        'qwen3',
-        'deepseek-coder',
-        'phi'
+        'qwen3'
     ]
     
     # Check if any preferred model is available
@@ -158,8 +158,6 @@ def show_available_models():
         print("❌ No models found!")
         print("\n💡 Install a model with:")
         print("   ollama pull llama3.2")
-        print("   ollama pull llama3.1")
-        print("   ollama pull mistral")
     else:
         for i, model in enumerate(models, 1):
             print(f"  {i}. {model}")
