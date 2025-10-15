@@ -46,12 +46,14 @@ cd rag-with-local-llm
 uv sync
 ```
 
-### Step 3: Install a Llama Model
+### Step 3: Install a Model
 
 ```bash
-# Pull a Llama model (choose one)
-ollama pull llama3.2        # Small, fast (recommended)
-ollama pull llama3:latest    # Latest version
+# Pull a model (choose one)
+ollama pull gemma3:4b         # Google's powerful model (recommended)
+ollama pull llama3.2          # Meta's Llama 3.2 (fast)
+ollama pull llama3.1          # Meta's Llama 3.1 (better quality)
+ollama pull llama3:latest     # Latest version
 ```
 
 ### Step 4: Prepare Your Documents
@@ -110,7 +112,7 @@ python main.py
 🔍 Searching for: What is the main topic?
 
 🤖 Generating answer using local Llama...
-🤖 Auto-detected model: llama3:latest
+🤖 Auto-detected model: gemma3:4b
 
 💡 Answer:
 Based on the document content, the main topic appears to be quantum computing research...
@@ -143,11 +145,12 @@ Edit `utils/llm_manager.py` to change model preferences:
 ```python
 # Preferred models in order (best to worst)
 preferred_models = [
-    'llama3:latest',      # Latest version
-    'llama2:latest',      # Fallback
-    'gemma3',             # Alternative models
-    'qwen3',
-    'deepseek-coder'
+    'gemma3',              # Google's powerful model (first priority)
+    'llama3:latest',       # Meta's latest Llama
+    'llama2:latest',       # Meta's Llama 2
+    'qwen3',               # Alibaba's model
+    'deepseek-coder',      # Coding specialist
+    'phi'                  # Microsoft's model
 ]
 ```
 
@@ -163,7 +166,38 @@ CHUNK_OVERLAP = 100       # Overlap between chunks
 # Embedding model
 EMBEDDING_MODEL = "mixedbread-ai/mxbai-embed-large-v1"
 EMBEDDING_DEVICE = "cpu"  # Change to "cuda" if you have GPU
+
+# LLM settings (for future use)
+LLM_TEMPERATURE = 0.7
+LLM_MAX_TOKENS = 512
 ```
+
+### Technical Configuration Details
+
+#### **Embedding Model**
+- **Model**: `mixedbread-ai/mxbai-embed-large-v1`
+- **Dimensions**: 1024
+- **Device**: CPU (configurable to CUDA)
+- **Purpose**: Converts text to high-quality vectors for semantic search
+
+#### **Document Processing**
+- **Chunk Size**: 500 characters (configurable)
+- **Chunk Overlap**: 100 characters (configurable)
+- **Supported Formats**: PDF, TXT, Markdown
+- **Text Extraction**: PyMuPDF for PDFs, built-in for text files
+
+#### **Vector Database**
+- **Database**: ChromaDB
+- **Storage**: Local SQLite + binary files
+- **Indexing**: HNSW for fast similarity search
+- **Persistence**: Automatic local storage
+
+#### **LLM Integration**
+- **Framework**: Ollama for local model management
+- **Model Selection**: Automatic priority-based selection
+- **Temperature**: 0.7 (configurable)
+- **Max Tokens**: 512 (configurable)
+- **Context Window**: Uses retrieved document chunks
 
 ## 📚 Programmatic Usage
 
@@ -284,7 +318,7 @@ python main.py
 🔍 Searching for: What is the main topic?
 
 🤖 Generating answer using local Llama...
-🤖 Auto-detected model: llama3:latest
+🤖 Auto-detected model: gemma3:4b
 
 💡 Answer:
 Based on the document content, the main topic appears to be...

@@ -26,8 +26,107 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
 - **Transformers**: Hugging Face model integration
 
 ### **RAG Pipeline Architecture**
+
 ```
-Documents → Text Extraction → Chunking → Embeddings → ChromaDB → Search → Context → Llama → Answer
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              DOCUMENT PROCESSING PIPELINE                        │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+📄 Documents          🔍 Text Extraction        ✂️ Text Chunking         🧠 Embeddings
+(PDF, TXT, MD)   →    (PyMuPDF, LangChain)  →   (500 chars, 100 overlap) →  (mxbai-embed-large-v1)
+                                                                              ↓
+                                                                         💾 ChromaDB
+                                                                      (Vector Storage)
+                                                                      (HNSW Indexing)
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              INTERACTIVE RAG PIPELINE                          │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+❓ User Question  →  🔍 Query Embedding  →  🔎 Similarity Search  →  📋 Context Retrieval
+                           ↓                        ↑                        ↓
+                    (mxbai-embed-large-v1)    (ChromaDB HNSW)        (Top K chunks)
+                                                                           ↓
+                                                                      🤖 Local LLM
+                                                                   (Ollama + Gemma3/Llama3)
+                                                                           ↓
+                                                                      💬 AI Answer
+                                                                  (Generated Response)
+```
+
+### **System Architecture Overview**
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                           LOCAL RAG SYSTEM ARCHITECTURE                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────┐    ┌─────────────────────┐    ┌─────────────────────┐
+│   📁 DOCUMENT       │    │   🤖 LLM            │    │   💬 INTERACTIVE    │
+│   PROCESSING        │    │   MANAGEMENT        │    │   RAG               │
+├─────────────────────┤    ├─────────────────────┤    ├─────────────────────┤
+│                     │    │                     │    │                     │
+│ Documents           │    │ Ollama              │    │ User Question       │
+│     ↓               │    │     ↓               │    │     ↓               │
+│ LangChain Loaders   │    │ Model Detection     │    │ Search              │
+│     ↓               │    │     ↓               │    │     ↓               │
+│ Text Chunking       │    │ Gemma3/Llama3       │    │ Context             │
+│     ↓               │    │                     │    │     ↓               │
+│ Embeddings          │    │                     │    │ LLM                 │
+│     ↓               │    │                     │    │     ↓               │
+│ ChromaDB            │    │                     │    │ Answer              │
+│                     │    │                     │    │                     │
+└─────────────────────┘    └─────────────────────┘    └─────────────────────┘
+         │                           │                           ↑
+         └───────────────────────────┼───────────────────────────┘
+                                     │
+                             ┌────────────────────┐
+                             │   🔄 DATA FLOW     │
+                             │                    │
+                             │ ChromaDB  ←──────  │
+                             │     ↓              │
+                             │ Similarity Search  │
+                             │     ↓              │
+                             │ Context Retrieval  │
+                             └────────────────────┘
+```
+
+### **Complete RAG Flow Diagram**
+
+```
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                              COMPLETE RAG WORKFLOW                              │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+SETUP PHASE:
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   📄 Docs   │───▶│   🔍 Text   │───▶│   ✂️ Chunks │───▶│   🧠 Embed  │
+│ (PDF/TXT/MD)│    │ Extraction │    │ (500 chars) │    │ (1024 dims) │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+                                                              │
+                                                              ▼
+                                                    ┌─────────────┐
+                                                    │   💾 Store  │
+                                                    │  ChromaDB   │
+                                                    └─────────────┘
+
+QUERY PHASE:
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   ❓ Query  │───▶│   🔍 Embed  │───▶│   🔎 Search │───▶│   📋 Context│
+│ (User Q&A)  │    │   Query     │    │ Similarity  │    │ Retrieval   │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+                                                              │
+                                                              ▼
+                                                    ┌─────────────┐
+                                                    │   🤖 LLM    │
+                                                    │ Generation  │
+                                                    └─────────────┘
+                                                              │
+                                                              ▼
+                                                    ┌─────────────┐
+                                                    │   💬 Answer │
+                                                    │ (AI Response)│
+                                                    └─────────────┘
 ```
 
 ### **Model Priority System**
@@ -58,102 +157,22 @@ rag-with-local-llm/
 
 ## 🚀 Quick Start
 
-### 1. Install Ollama
+**For detailed setup instructions, see [USER_GUIDE.md](USER_GUIDE.md)**
+
 ```bash
-# macOS
+# 1. Install Ollama and pull a model
 brew install ollama
+ollama pull gemma3:4b
 
-# Or download from: https://ollama.ai/
-```
-
-### 2. Pull a Model
-```bash
-# Pull a model (choose one)
-ollama pull gemma3:4b         # Google's powerful model (recommended)
-ollama pull llama3.2          # Meta's Llama 3.2 (fast)
-ollama pull llama3.1          # Meta's Llama 3.1 (better quality)
-```
-
-### 3. Install Dependencies
-```bash
-# Clone and install
+# 2. Install dependencies
 git clone <your-repo-url>
 cd rag-with-local-llm
 uv sync
-```
 
-### 4. Add Your Documents
-```bash
-# Add your documents to data/documents/
-cp your-document.pdf data/documents/
-cp your-notes.txt data/documents/
-```
-
-### 5. Run the System
-```bash
-# Start the interactive RAG system
+# 3. Add your documents and run
+cp your-documents.pdf data/documents/
 python main.py
 ```
-
-## 💬 How to Use
-
-1. **Run the system**: `python main.py`
-2. **Ask questions**: Type your question and press Enter
-3. **Get answers**: The system searches your documents and generates answers using your local model
-4. **Quit**: Type 'q' and press Enter
-
-### Example Session
-```
-🚀 RAG System - Document Processing and Search
-============================================================
-📄 Step 1: Processing documents...
-✅ Documents processed successfully!
-
-🤖 Step 2: Interactive RAG System with Local Llama
-============================================================
-💡 Ask questions about your documents
-💡 Type 'q' and press Enter to quit
-============================================================
-
-❓ Your question: What is the main topic?
-🔍 Searching for: What is the main topic?
-
-🤖 Generating answer using local Llama...
-🤖 Auto-detected model: gemma3:4b
-
-💡 Answer:
-Based on the document content, the main topic appears to be...
-
-❓ Your question: q
-👋 Goodbye! Thanks for using the RAG system!
-```
-
-## 🔧 Technical Configuration
-
-### **Embedding Model**
-- **Model**: `mixedbread-ai/mxbai-embed-large-v1`
-- **Dimensions**: 1024
-- **Device**: CPU (configurable to CUDA)
-- **Purpose**: Converts text to high-quality vectors for semantic search
-
-### **Document Processing**
-- **Chunk Size**: 500 characters (configurable)
-- **Chunk Overlap**: 100 characters (configurable)
-- **Supported Formats**: PDF, TXT, Markdown
-- **Text Extraction**: PyMuPDF for PDFs, built-in for text files
-
-### **Vector Database**
-- **Database**: ChromaDB
-- **Storage**: Local SQLite + binary files
-- **Indexing**: HNSW for fast similarity search
-- **Persistence**: Automatic local storage
-
-### **LLM Integration**
-- **Framework**: Ollama for local model management
-- **Model Selection**: Automatic priority-based selection
-- **Temperature**: 0.7 (configurable)
-- **Max Tokens**: 512 (configurable)
-- **Context Window**: Uses retrieved document chunks
 
 ## 🧠 How It Works
 
@@ -177,58 +196,6 @@ User Question → Embedding → Similarity Search → Context Retrieval → Llam
 7. **Context Assembly**: Retrieved chunks combined into context
 8. **LLM Generation**: Ollama generates answer from context
 9. **Response Delivery**: Formatted answer returned to user
-
-## 🔧 Configuration Options
-
-### **Model Priority Customization**
-Edit `utils/llm_manager.py` to change model preferences:
-```python
-preferred_models = [
-    'gemma3',              # Google's powerful model
-    'llama3:latest',       # Meta's latest
-    'llama2:latest',       # Meta's Llama 2
-    'qwen3',               # Alibaba's model
-    'deepseek-coder',      # Coding specialist
-    'phi'                  # Microsoft's model
-]
-```
-
-### **Processing Settings**
-Edit `config/settings.py`:
-```python
-# Document processing
-CHUNK_SIZE = 500          # Characters per chunk
-CHUNK_OVERLAP = 100       # Overlap between chunks
-
-# Embedding model
-EMBEDDING_MODEL = "mixedbread-ai/mxbai-embed-large-v1"
-EMBEDDING_DEVICE = "cpu"  # Change to "cuda" if you have GPU
-```
-
-## 🛠️ Troubleshooting
-
-### **"No Ollama models found"**
-```bash
-# Check if Ollama is running
-ollama list
-
-# Install a model
-ollama pull gemma3:4b
-```
-
-### **"Could not connect to Ollama"**
-```bash
-# Start Ollama service
-ollama serve
-```
-
-### **Model not detected**
-```bash
-# Check available models
-ollama list
-
-# The system will show which model it auto-selected
-```
 
 ## 📊 Performance Characteristics
 
