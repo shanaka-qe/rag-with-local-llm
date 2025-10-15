@@ -8,9 +8,11 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
 ## 🚀 Features
 
 - **🤖 Local Llama Integration**: Uses your own Llama models via Ollama
-- **📄 Document Processing**: Supports PDF, TXT, and Markdown files
-- **🔍 Smart Search**: Semantic search with similarity scoring
+- **📄 Document Processing**: Supports PDF, TXT, and Markdown files with intelligent chunking
+- **🔍 Smart Search**: Advanced semantic search with multi-factor relevance ranking
+- **🎯 Improved Retrieval**: Context ranking and filtering for better answer quality
 - **💬 Interactive Q&A**: Ask questions and get AI-generated answers
+- **🎨 Flexible Prompts**: Multiple response styles (default, formal, conversational, technical)
 - **🏠 Completely Local**: No API keys, no internet required
 - **⚡ Auto-Detection**: Automatically finds your best available Llama model
 - **🔧 Simple Setup**: Just install Ollama and run!
@@ -32,8 +34,9 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
 │                              DOCUMENT PROCESSING PIPELINE                       │
 └─────────────────────────────────────────────────────────────────────────────────┘
 
-📄 Documents          🔍 Text Extraction        ✂️ Text Chunking         🧠 Embeddings
-(PDF, TXT, MD)   →    (PyMuPDF, LangChain)  →   (500 chars, 100 overlap) →  (mxbai-embed-large-v1)
+📄 Documents          🔍 Text Extraction        ✂️ Smart Chunking         🧠 Embeddings
+(PDF, TXT, MD)   →    (PyMuPDF, LangChain)  →   (800 chars, 150 overlap) →  (mxbai-embed-large-v1)
+                                                 (Recursive splitting)
                                                                               ↓
                                                                          💾 ChromaDB
                                                                       (Vector Storage)
@@ -43,15 +46,21 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
 │                              INTERACTIVE RAG PIPELINE                           │
 └─────────────────────────────────────────────────────────────────────────────────┘
 
-❓ User Question  →  🔍 Query Embedding  →  🔎 Similarity Search  →  📋 Context Retrieval
+❓ User Question  →  🔍 Query Embedding  →  🔎 Similarity Search  →  📊 Smart Ranking
                            ↓                        ↑                        ↓
-                    (mxbai-embed-large-v1)    (ChromaDB HNSW)        (Top K chunks)
+                    (mxbai-embed-large-v1)    (ChromaDB HNSW)        (Multi-factor scoring)
+                                                                           ↓
+                                                                    📋 Context Filtering
+                                                                    (Quality threshold)
+                                                                           ↓
+                                                                      🎨 Prompt Template
+                                                                   (Style selection)
                                                                            ↓
                                                                       🤖 Local LLM
                                                                    (Ollama + Gemma3/Llama3)
                                                                            ↓
                                                                       💬 AI Answer
-                                                                  (Generated Response)
+                                                                  (Clean, direct response)
 ```
 
 ### **System Architecture Overview**
@@ -145,9 +154,10 @@ rag-with-local-llm/
 ├── config/
 │   └── settings.py              # Configuration settings
 ├── utils/
-│   ├── document_processor.py   # Document processing with LangChain
-│   ├── document_search.py       # Search with Llama integration
-│   └── llm_manager.py          # Ollama model management
+│   ├── document_processor.py   # Document processing with smart chunking
+│   ├── document_search.py       # Advanced search with ranking & filtering
+│   ├── llm_manager.py          # Ollama model management
+│   └── prompt_templates.py     # Flexible prompt templates (4 styles)
 ├── data/
 │   ├── documents/               # Your documents go here
 │   └── chroma_db/              # ChromaDB storage (auto-created)
@@ -188,14 +198,53 @@ User Question → Embedding → Similarity Search → Context Retrieval → Llam
 
 ### **3. Technical Flow**
 1. **Document Loading**: LangChain loaders extract text from various formats
-2. **Text Chunking**: CharacterTextSplitter creates overlapping chunks
-3. **Embedding Creation**: mxbai-embed-large-v1 converts text to vectors
-4. **Vector Storage**: ChromaDB stores embeddings with metadata
-5. **Query Processing**: User questions converted to embeddings
-6. **Similarity Search**: ChromaDB finds most relevant chunks
-7. **Context Assembly**: Retrieved chunks combined into context
-8. **LLM Generation**: Ollama generates answer from context
-9. **Response Delivery**: Formatted answer returned to user
+2. **Smart Chunking**: RecursiveCharacterTextSplitter creates semantic chunks (800 chars, 150 overlap)
+3. **Embedding Creation**: mxbai-embed-large-v1 converts text to vectors (1024 dimensions)
+4. **Vector Storage**: ChromaDB stores embeddings with HNSW indexing
+5. **Query Processing**: User questions converted to embeddings with query formatting
+6. **Similarity Search**: ChromaDB finds candidate chunks using cosine similarity
+7. **Multi-Factor Ranking**: Chunks scored by semantic similarity + keyword overlap + length quality
+8. **Context Filtering**: Low-quality results removed (threshold: 0.3), length limited (2000 chars)
+9. **Prompt Template**: Context formatted with selected style (default/formal/conversational/technical)
+10. **LLM Generation**: Ollama generates clean, direct answer from context
+11. **Response Cleanup**: Remove conversational starters for professional output
+
+## ✨ Advanced Features & Improvements
+
+### **Smart Chunking Strategy**
+- **RecursiveCharacterTextSplitter**: Respects semantic boundaries (paragraphs, sentences)
+- **Larger chunks**: 800 characters (vs 500) for better context preservation
+- **Better overlap**: 150 characters (vs 100) to avoid information loss
+- **Separators**: `["\n\n", "\n", ". ", "! ", "? ", " ", ""]` for natural text boundaries
+
+### **Multi-Factor Context Ranking**
+Retrieved chunks are scored using three factors:
+1. **Semantic Similarity (40%)**: Vector distance from query
+2. **Keyword Overlap (40%)**: Query terms present in chunk
+3. **Document Length (20%)**: Preference for medium-length chunks (200-1000 chars)
+
+### **Context Quality Filtering**
+- **Relevance threshold**: Filters out chunks with score < 0.3
+- **Length management**: Maximum 2000 characters for LLM context
+- **Smart selection**: Only includes highest-quality, most relevant chunks
+
+### **Flexible Prompt Templates**
+Four built-in response styles in `utils/prompt_templates.py`:
+
+1. **Default**: Professional, direct answers without conversational starters
+2. **Formal**: Authoritative, structured responses for research
+3. **Conversational**: Friendly, natural language (allows some informality)
+4. **Technical**: Precise, detailed technical documentation style
+
+Each template includes:
+- Explicit instructions with examples
+- Clear rules about response format
+- Good vs Bad examples for the LLM
+
+### **Response Quality Controls**
+- **Prompt engineering**: Strong instructions to avoid conversational starters
+- **Post-processing**: Safety net to remove "Okay", "Well", "So", etc.
+- **Professional output**: Clean, direct responses that start immediately with information
 
 ## 📊 Performance Characteristics
 
@@ -242,10 +291,12 @@ User Question → Embedding → Similarity Search → Context Retrieval → Llam
 ## 🚀 Next Steps
 
 1. **Add more documents** to `data/documents/`
-2. **Try different models** for better answers
-3. **Customize the prompt** in `utils/llm_manager.py`
-4. **Build a web interface** for easier use
-5. **Scale to large document collections**
+2. **Try different models** (gemma3:12b, llama3, etc.) for better answers
+3. **Experiment with prompt styles** - try formal, conversational, or technical templates
+4. **Customize prompt templates** in `utils/prompt_templates.py` for your use case
+5. **Adjust ranking weights** in `document_search.py` to tune retrieval quality
+6. **Build a web interface** for easier use (Streamlit, Gradio, or FastAPI)
+7. **Scale to large document collections** with batch processing
 
 ## 🤝 Contributing
 

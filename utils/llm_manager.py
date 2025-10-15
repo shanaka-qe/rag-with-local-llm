@@ -115,8 +115,24 @@ class LocalLLM:
                 options={'temperature': 0.7, 'num_predict': 512}
             )
             
-            # Return the cleaned answer
+            # Get the response and clean it
             answer = response['response'].strip()
+            
+            # Quick fix: Remove common conversational starters
+            starters_to_remove = [
+                "Okay, ", "Okay ", "Okay",
+                "Well, ", "Well ", "Well",
+                "So, ", "So ", "So",
+                "Alright, ", "Alright ", "Alright",
+                "Sure, ", "Sure ", "Sure",
+                "Right, ", "Right ", "Right"
+            ]
+            
+            for starter in starters_to_remove:
+                if answer.startswith(starter):
+                    answer = answer[len(starter):].strip()
+                    break
+            
             return answer
             
         except Exception as e:
