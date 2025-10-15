@@ -11,6 +11,7 @@ import chromadb
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain.text_splitter import CharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader, PyMuPDFLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))
@@ -104,10 +105,13 @@ def load_documents_from_folder(folder_path: str) -> List[str]:
 
 
 def chunk_documents(documents: List[str]) -> List[str]:
-    """Split documents into chunks"""
-    text_splitter = CharacterTextSplitter(
-        chunk_size=settings.CHUNK_SIZE,
-        chunk_overlap=settings.CHUNK_OVERLAP
+    """Split documents into chunks with better semantic boundaries"""
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=800,  # Increased from 500
+        chunk_overlap=150,  # Increased from 100
+        separators=["\n\n", "\n", ". ", "! ", "? ", " ", ""],  # Respect sentence boundaries
+        length_function=len,
+        is_separator_regex=False
     )
     
     all_chunks = []

@@ -18,8 +18,8 @@ class Settings:
     COLLECTION_NAME = "rag_documents"
     
     # Document processing
-    CHUNK_SIZE = 500  # Smaller chunks for better processing
-    CHUNK_OVERLAP = 100
+    CHUNK_SIZE = 800  # Smaller chunks for better processing
+    CHUNK_OVERLAP = 150
     
     # Local Llama model
     LLM_MODEL_PATH = "./models/llama"  # Path to your Llama model

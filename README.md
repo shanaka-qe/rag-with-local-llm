@@ -101,7 +101,7 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
 SETUP PHASE:
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
 │   📄 Docs   │───▶│   🔍 Text   │───▶│   ✂️ Chunks │───▶│   🧠 Embed  │
-│ (PDF/TXT/MD)│    │ Extraction │    │ (500 chars) │    │ (1024 dims) │
+│ (PDF/TXT/MD)│    │ Extraction  │    │ (500 chars) │    │ (1024 dims) │
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
                                                               │
                                                               ▼
