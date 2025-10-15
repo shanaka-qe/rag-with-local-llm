@@ -1,5 +1,5 @@
 """
-Simple RAG
+Simple RAG with Local LLM
 """
 
 from utils import process_documents_folder
@@ -44,15 +44,6 @@ def main():
         
         # Search and generate answer using Llama
         result = search_with_llama_answer(user_question, n_results=3)
-        
-        # Show if answer was generated or not
-        if result['answer']:
-            print("✅ Answer generated using local Llama")
-        else:
-            print("⚠️  Could not generate answer with Llama")
-            print("💡 Make sure Ollama is installed and running")
-            print("💡 Install: https://ollama.ai/")
-            print("💡 Pull model: ollama pull llama3.2")
 
 
 if __name__ == "__main__":

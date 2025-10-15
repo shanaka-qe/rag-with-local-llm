@@ -1,5 +1,5 @@
 [project]
-name = "local-rag-solution"
+name = "rag-with-local-llm"
 version = "0.1.0"
 description = "Local RAG Solution with LangChain and ChromaDB"
 readme = "README.md"

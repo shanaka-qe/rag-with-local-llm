@@ -51,7 +51,6 @@ uv sync
 ```bash
 # Pull a Llama model (choose one)
 ollama pull llama3.2        # Small, fast (recommended)
-ollama pull llama3.1         # Larger, better quality
 ollama pull llama3:latest    # Latest version
 ```
 
@@ -144,8 +143,6 @@ Edit `utils/llm_manager.py` to change model preferences:
 ```python
 # Preferred models in order (best to worst)
 preferred_models = [
-    'llama3.2',           # Small, fast
-    'llama3.1',           # Larger, better quality
     'llama3:latest',      # Latest version
     'llama2:latest',      # Fallback
     'gemma3',             # Alternative models

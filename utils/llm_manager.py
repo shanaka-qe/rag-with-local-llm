@@ -76,7 +76,7 @@ class LocalLLM:
         if model_name is None:
             model_name = get_best_available_model()
             if model_name:
-                print(f"🤖 Auto-detected model: {model_name}")
+                print(f"🤖 Rag is using model: {model_name}")
             else:
                 print("⚠️  No Ollama models found!")
                 print("💡 Install a model with: ollama pull llama3.2")

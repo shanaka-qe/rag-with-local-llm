@@ -50,9 +50,7 @@ def search_with_llama_answer(query: str, n_results: int = 3, model_name: str = N
     context_docs = results['documents'][0]
     context = "\n\n".join(context_docs)
     
-    # Step 6: Generate answer using local Llama
-    print(f"\n🤖 Generating answer using local Llama...")
-    
+    # Step 6: Generate answer using local Llama    
     try:
         # Create LLM instance
         llm = create_llm(model_name=model_name)
