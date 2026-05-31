@@ -110,7 +110,7 @@ A complete local Retrieval-Augmented Generation (RAG) system with **local Llama 
 SETUP PHASE:
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
 │   📄 Docs   │───▶│   🔍 Text   │───▶│   ✂️ Chunks │───▶│   🧠 Embed  │
-│ (PDF/TXT/MD)│    │ Extraction  │    │ (500 chars) │    │ (1024 dims) │
+│ (PDF/TXT/MD)│    │ Extraction  │    │ (800 chars) │    │ (1024 dims) │
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
                                                               │
                                                               ▼
@@ -140,12 +140,11 @@ QUERY PHASE:
 
 ### **Model Priority System**
 The system automatically selects the best available model in this order:
-1. **gemma3** (Google's powerful model)
-2. **llama3:latest** (Meta's latest Llama)
-3. **llama2:latest** (Meta's Llama 2)
-4. **qwen3** (Alibaba's model)
-5. **deepseek-coder** (Specialized coding model)
-6. **phi** (Microsoft's model)
+1. **gemma3:12b** (Google's powerful model)
+2. **gemma3:4b** (Google's lighter model)
+3. **llama3:latest** (Meta's latest Llama)
+4. **llama2:latest** (Meta's Llama 2)
+5. **qwen3** (Alibaba's model)
 
 ## 📁 Project Structure
 
