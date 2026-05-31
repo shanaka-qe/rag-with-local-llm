@@ -1,6 +1,7 @@
 # Python-generated files
 __pycache__/
 *.py[oc]
+*.pyc
 build/
 dist/
 wheels/
@@ -8,3 +9,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Generated artifacts
+data/chroma_db/
+
+# OS files
+.DS_Store
+**/.DS_Store
