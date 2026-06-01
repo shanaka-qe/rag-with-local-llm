@@ -160,16 +160,15 @@ Edit `config/settings.py` to customize:
 
 ```python
 # Document processing
-CHUNK_SIZE = 500          # Characters per chunk
-CHUNK_OVERLAP = 100       # Overlap between chunks
+CHUNK_SIZE = 800          # Characters per chunk
+CHUNK_OVERLAP = 150       # Overlap between chunks
 
 # Embedding model
 EMBEDDING_MODEL = "mixedbread-ai/mxbai-embed-large-v1"
 EMBEDDING_DEVICE = "cpu"  # Change to "cuda" if you have GPU
 
-# LLM settings (for future use)
+# LLM settings
 LLM_TEMPERATURE = 0.7
-LLM_MAX_TOKENS = 512
 ```
 
 ### Technical Configuration Details
@@ -181,8 +180,8 @@ LLM_MAX_TOKENS = 512
 - **Purpose**: Converts text to high-quality vectors for semantic search
 
 #### **Document Processing**
-- **Chunk Size**: 500 characters (configurable)
-- **Chunk Overlap**: 100 characters (configurable)
+- **Chunk Size**: 800 characters (configurable)
+- **Chunk Overlap**: 150 characters (configurable)
 - **Supported Formats**: PDF, TXT, Markdown
 - **Text Extraction**: PyMuPDF for PDFs, built-in for text files
 
